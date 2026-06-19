@@ -1,287 +1,162 @@
-# 🎓 Smart College Assistant — RAG-Based Q&A System
+# KnowledgeGPT
 
-RAG pipeline using LLaMA 3.1 (Ollama) + LlamaIndex + ChromaDB + FastAPI + React.
-All processing is 100% local — no data leaves your machine.
+KnowledgeGPT is a Retrieval-Augmented Generation (RAG) powered document question-answering system that enables users to upload PDF documents and receive accurate, context-aware answers using Large Language Models (LLMs). The system combines semantic search, vector databases, and AI-powered response generation to provide reliable information retrieval while minimizing hallucinations.
 
----
+## Overview
 
-## 📁 Project Structure
+Traditional Large Language Models may generate inaccurate or hallucinated responses when they lack domain-specific knowledge. KnowledgeGPT addresses this challenge by implementing Retrieval-Augmented Generation (RAG), where relevant information is first retrieved from uploaded documents and then provided as context to the language model for answer generation.
 
-```
-smart_college_assistant/
+This approach ensures that responses are grounded in the document content and remain relevant to the user's query.
+
+## Features
+
+- Upload and process PDF documents
+- Automatic text extraction and preprocessing
+- Intelligent document chunking
+- Embedding generation using Sentence Transformers
+- Semantic similarity search using ChromaDB
+- Context-aware response generation using Llama 3
+- Fast and interactive question-answering interface
+- Reduced hallucination through retrieval-based generation
+
+## System Architecture
+
+1. User uploads PDF document
+2. Text is extracted from the document
+3. Content is divided into meaningful chunks
+4. Embeddings are generated for each chunk
+5. Embeddings are stored in ChromaDB
+6. User submits a query
+7. Relevant chunks are retrieved using semantic search
+8. Retrieved context is sent to the LLM
+9. LLM generates an accurate response
+10. Answer is displayed to the user
+
+## Tech Stack
+
+### Frontend
+
+- React.js
+- HTML
+- CSS
+- JavaScript
+
+### Backend
+
+- FastAPI
+- Python
+
+### AI & Machine Learning
+
+- LlamaIndex
+- Sentence Transformers
+- Ollama
+- Llama 3
+
+### Database
+
+- ChromaDB (Vector Database)
+
+### Development Tools
+
+- Git
+- GitHub
+
+## Project Structure
+
+```text
+KnowledgeGPT/
+│
+├── frontend/
+│   ├── public/
+│   └── src/
+│
 ├── backend/
-│   ├── main.py            ← FastAPI server
-│   ├── rag_pipeline.py    ← RAG logic (ingest + query)
-│   ├── requirements.txt   ← Python dependencies
-│   └── .env               ← Configuration
-└── frontend/
-    ├── public/
-    │   └── index.html
-    ├── src/
-    │   ├── App.js         ← React UI
-    │   ├── App.css        ← Styles
-    │   └── index.js
-    └── package.json
+│   ├── main.py
+│   ├── rag_pipeline.py
+│   └── requirements.txt
+│
+├── README.md
+└── .gitignore
 ```
 
----
+## Installation
 
-## ✅ STEP-BY-STEP SETUP GUIDE
+### Clone Repository
 
----
-
-### STEP 1 — Extract the ZIP file
-
-**Windows:**
-- Right-click `smart_college_assistant_final.zip`
-- Click "Extract All"
-- Choose a folder, click Extract
-
-**Mac / Linux:**
 ```bash
-unzip smart_college_assistant_final.zip
-cd smart_college_assistant
+git clone https://github.com/yourusername/knowledgegpt.git
+cd knowledgegpt
 ```
 
----
-
-### STEP 2 — Install Python
-
-Check if Python is installed:
-```bash
-python --version
-```
-
-You need **Python 3.10 or higher**.
-If not installed → download from https://www.python.org/downloads/
-
----
-
-### STEP 3 — Install Node.js
-
-Check if Node.js is installed:
-```bash
-node --version
-```
-
-You need **Node.js 18 or higher**.
-If not installed → download from https://nodejs.org/
-
----
-
-### STEP 4 — Install Ollama and download LLaMA 3.1
-
-**Windows / Mac:**
-- Download from https://ollama.com
-- Install it (works like any normal installer)
-
-**Linux:**
-```bash
-curl -fsSL https://ollama.com/install.sh | sh
-```
-
-**Download the LLaMA 3.1 model (one-time, ~4.7 GB):**
-```bash
-ollama pull llama3.1
-```
-
-**Verify Ollama is working:**
-```bash
-ollama run llama3.1 "Hello, are you working?"
-# You should get a response. Press Ctrl+D to exit.
-```
-
----
-
-### STEP 5 — Set up Python Virtual Environment
-
-Open a terminal in the project folder:
+### Backend Setup
 
 ```bash
-# Go into backend folder
-cd smart_college_assistant/backend
+cd backend
 
-# Create virtual environment
 python -m venv venv
 
-# Activate it:
-# Windows:
+# Windows
 venv\Scripts\activate
 
-# Mac / Linux:
-source venv/bin/activate
-
-# You should see (venv) at the start of your terminal line
-```
-
----
-
-### STEP 6 — Install Python Dependencies
-
-Make sure you are inside `backend/` with venv activated:
-
-```bash
 pip install -r requirements.txt
+
+uvicorn main:app --reload
 ```
 
-This will take 5–10 minutes (downloads sentence-transformers, chromadb, etc.)
-
-**Verify installation:**
-```bash
-python -c "import fastapi, chromadb, llama_index; print('All dependencies OK')"
-```
-
----
-
-### STEP 7 — Install Frontend Dependencies
-
-Open a NEW terminal window:
+### Frontend Setup
 
 ```bash
-# Go into frontend folder
-cd smart_college_assistant/frontend
+cd frontend
 
-# Install Node packages
 npm install
-```
 
-This will take 2–3 minutes.
-
----
-
-### STEP 8 — Start Ollama (if not already running)
-
-Ollama should already be running as a background service after installation.
-If not, start it manually:
-
-```bash
-ollama serve
-```
-
-Keep this terminal open.
-
----
-
-### STEP 9 — Start the Backend (FastAPI)
-
-Go back to the terminal with venv activated:
-
-```bash
-# Make sure you are in backend/ with (venv) active
-cd smart_college_assistant/backend
-
-uvicorn main:app --reload --port 8000
-```
-
-You should see:
-```
-INFO:     Uvicorn running on http://127.0.0.1:8000
-INFO:     Loading embedding model: BAAI/bge-small-en-v1.5
-INFO:     Connecting to Ollama: llama3.1
-INFO:     RAG Pipeline ready.
-```
-
-**Test it is working — open your browser and go to:**
-```
-http://127.0.0.1:8000/health
-```
-You should see: `{"status":"ok","ollama_model":"llama3.1",...}`
-
----
-
-### STEP 10 — Start the Frontend (React)
-
-In your second terminal:
-
-```bash
-cd smart_college_assistant/frontend
 npm start
 ```
 
-Your browser will automatically open:
-```
-http://localhost:3000
-```
+## Usage
 
----
+1. Start the FastAPI backend server.
+2. Start the React frontend application.
+3. Upload a PDF document.
+4. Ask questions related to the uploaded document.
+5. Receive context-aware answers generated using Retrieval-Augmented Generation.
 
-### STEP 11 — Use the Application
+## Example Use Cases
 
-1. Click **"Click to choose PDF"** and select a college PDF
-   (syllabus, timetable, notice, regulations, etc.)
+- College Information Assistant
+- Academic Question Answering
+- Policy Document Search
+- Research Paper Assistant
+- Knowledge Management Systems
+- Enterprise Document Intelligence
 
-2. Click **"Upload & Index"** — wait for the success message
-   showing how many chunks were indexed
+## Future Enhancements
 
-3. Type a question in the chat box and press Enter
+- Multiple document support
+- User authentication
+- Chat history
+- Cloud deployment
+- Multi-language support
+- Advanced document analytics
+- Role-based access control
 
-4. LLaMA 3.1 will generate an answer from your document!
+## Benefits
 
----
+- Accurate document-grounded responses
+- Reduced hallucination compared to traditional chatbots
+- Efficient semantic information retrieval
+- Scalable architecture
+- Easy integration with different domains
 
-## 🔁 How to Run Again After Restart
+## Author
 
-Every time you want to use the app:
+Monashree S
 
-```bash
-# Terminal 1 — Start Ollama (if not auto-started)
-ollama serve
+Bachelor of Engineering (Computer Science and Engineering)
 
-# Terminal 2 — Start Backend
-cd smart_college_assistant/backend
-source venv/bin/activate    # Windows: venv\Scripts\activate
-uvicorn main:app --reload --port 8000
+Cambridge Institute of Technology, Bangalore
 
-# Terminal 3 — Start Frontend
-cd smart_college_assistant/frontend
-npm start
-```
+## License
 
-Note: You do NOT need to re-upload documents — ChromaDB saves them permanently
-in the `chroma_db/` folder.
-
----
-
-## 🌐 API Endpoints
-
-| Method | URL | Description |
-|--------|-----|-------------|
-| GET | `/` | Check server is running |
-| GET | `/health` | Check Ollama + ChromaDB status |
-| POST | `/upload` | Upload and index a PDF |
-| POST | `/ask` | Ask a question |
-| GET | `/stats` | See how many chunks are indexed |
-| DELETE | `/reset` | Clear all indexed documents |
-
----
-
-## ❗ Common Errors and Fixes
-
-**Error: "Connection refused on port 8000"**
-→ Backend is not running. Start it with `uvicorn main:app --reload --port 8000`
-
-**Error: "Ollama connection failed"**
-→ Ollama is not running. Run `ollama serve` in a separate terminal.
-
-**Error: "model llama3.1 not found"**
-→ Run `ollama pull llama3.1` to download the model first.
-
-**Error: "ModuleNotFoundError"**
-→ Virtual environment is not activated. Run `source venv/bin/activate`
-
-**Error: "npm: command not found"**
-→ Node.js is not installed. Download from https://nodejs.org/
-
-**Slow responses (30+ seconds)**
-→ Normal on CPU-only. LLaMA 3.1 is faster with an NVIDIA GPU.
-   Consider using `llama3.2` (3B model) for faster CPU responses:
-   `ollama pull llama3.2` and update OLLAMA_MODEL in `.env`
-
----
-
-## 🔒 Privacy
-
-- LLaMA 3.1 runs 100% locally via Ollama
-- ChromaDB stores all data locally in `./chroma_db/`
-- No data is sent to any external server
-- Safe for sensitive college documents
+This project is developed for educational and research purposes.
